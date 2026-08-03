@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -64,6 +65,12 @@ fun ReciboScreen(onVoltar: () -> Unit, viewModel: ReciboViewModel = koinViewMode
 private fun ReciboFormulario(viewModel: ReciboViewModel) {
     val form by viewModel.form.collectAsState()
     val clientes by viewModel.clientes.collectAsState()
+
+    LaunchedEffect(clientes) {
+        if (form.clienteId == null && clientes.isNotEmpty()) {
+            viewModel.atualizarForm { it.copy(clienteId = clientes.first().id) }
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(Spacing.md).verticalScroll(rememberScrollState()),
