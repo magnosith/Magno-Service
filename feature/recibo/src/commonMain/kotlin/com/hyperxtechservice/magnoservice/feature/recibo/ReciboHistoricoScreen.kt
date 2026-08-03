@@ -3,9 +3,11 @@ package com.hyperxtechservice.magnoservice.feature.recibo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -20,7 +22,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.hyperxtechservice.magnoservice.core.common.formatarDataHora
 import com.hyperxtechservice.magnoservice.core.data.model.Documento
 import com.hyperxtechservice.magnoservice.core.designsystem.Spacing
@@ -73,12 +77,19 @@ fun ReciboHistoricoScreen(
 @Composable
 private fun ReciboRow(documento: Documento, nomeCliente: String, onClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Column(modifier = Modifier.padding(Spacing.md)) {
-            Text(documento.numero, style = MaterialTheme.typography.titleMedium)
-            Text(nomeCliente)
-            Text(documento.descricao)
-            Text("R$ ${formatarValor(documento.valor)}")
-            Text(formatarDataHora(documento.criadoEm), style = MaterialTheme.typography.labelSmall)
+        Row(modifier = Modifier.padding(Spacing.md).fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(documento.numero, style = MaterialTheme.typography.titleMedium)
+                Text(nomeCliente)
+                Text(documento.descricao)
+            }
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.align(Alignment.CenterVertically).width(140.dp)
+            ) {
+                Text(formatarDataHora(documento.criadoEm), style = MaterialTheme.typography.labelSmall)
+                Text("R$ ${formatarValor(documento.valor)}", style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }
