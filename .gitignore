@@ -1,5 +1,6 @@
 *.iml
 .gradle
+.kotlin/
 /local.properties
 /.idea
 .DS_Store
@@ -12,4 +13,4 @@ xcuserdata/
 *.xcuserstate
 DerivedData/
 .build/
-*.xcodeproj/
+composeApp/build/xcode-frameworks/

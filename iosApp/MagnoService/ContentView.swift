@@ -8,7 +8,7 @@ struct ContentView: View {
     }
 }
 
-struct ComposeViewControllerRepresentable: UIViewControllerRepresentable {
+private struct ComposeViewControllerRepresentable: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         MainViewControllerKt.MainViewController()
     }
