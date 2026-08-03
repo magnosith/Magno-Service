@@ -23,4 +23,16 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Magno Service"
-include(":app")
+
+include(":composeApp")
+
+include(":core:common")
+include(":core:designsystem")
+include(":core:data")
+include(":core:export")
+
+include(":feature:settings")
+include(":feature:cliente")
+include(":feature:recibo")
+include(":feature:orcamento")
+include(":feature:laudo")

@@ -3,13 +3,13 @@
 /local.properties
 /.idea
 .DS_Store
-/build
+**/build/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
-/build
 xcuserdata/
 *.xcuserstate
 DerivedData/
 .build/
+*.xcodeproj/

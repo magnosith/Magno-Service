@@ -1,0 +1,22 @@
+CREATE TABLE Cliente (
+    id TEXT NOT NULL PRIMARY KEY,
+    nome TEXT NOT NULL,
+    documento TEXT NOT NULL,
+    telefone TEXT NOT NULL,
+    email TEXT NOT NULL,
+    endereco TEXT NOT NULL,
+    criadoEm TEXT NOT NULL
+);
+
+selecionarTodos:
+SELECT * FROM Cliente ORDER BY nome ASC;
+
+selecionarPorId:
+SELECT * FROM Cliente WHERE id = ?;
+
+inserir:
+INSERT OR REPLACE INTO Cliente(id, nome, documento, telefone, email, endereco, criadoEm)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+excluir:
+DELETE FROM Cliente WHERE id = ?;

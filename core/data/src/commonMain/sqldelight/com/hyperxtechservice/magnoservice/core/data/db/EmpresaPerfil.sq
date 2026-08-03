@@ -1,0 +1,15 @@
+CREATE TABLE EmpresaPerfil (
+    id INTEGER NOT NULL PRIMARY KEY,
+    nome TEXT NOT NULL,
+    documento TEXT NOT NULL,
+    endereco TEXT NOT NULL,
+    telefone TEXT NOT NULL,
+    logoBytes BLOB
+);
+
+selecionar:
+SELECT * FROM EmpresaPerfil WHERE id = 0;
+
+salvar:
+INSERT OR REPLACE INTO EmpresaPerfil(id, nome, documento, endereco, telefone, logoBytes)
+VALUES (0, ?, ?, ?, ?, ?);

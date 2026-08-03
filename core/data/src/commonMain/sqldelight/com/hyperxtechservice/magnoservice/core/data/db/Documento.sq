@@ -1,0 +1,43 @@
+CREATE TABLE Documento (
+    id TEXT NOT NULL PRIMARY KEY,
+    tipo TEXT NOT NULL,
+    numero TEXT NOT NULL,
+    clienteId TEXT NOT NULL,
+    descricao TEXT NOT NULL,
+    valor REAL NOT NULL,
+    criadoEm TEXT NOT NULL,
+    caminhoArquivo TEXT
+);
+
+selecionarTodos:
+SELECT * FROM Documento ORDER BY criadoEm DESC;
+
+selecionarPorTipo:
+SELECT * FROM Documento WHERE tipo = ? ORDER BY criadoEm DESC;
+
+selecionarPorCliente:
+SELECT * FROM Documento WHERE clienteId = ? ORDER BY criadoEm DESC;
+
+selecionarPorId:
+SELECT * FROM Documento WHERE id = ?;
+
+inserir:
+INSERT OR REPLACE INTO Documento(id, tipo, numero, clienteId, descricao, valor, criadoEm, caminhoArquivo)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+atualizarCaminhoArquivo:
+UPDATE Documento SET caminhoArquivo = ? WHERE id = ?;
+
+excluir:
+DELETE FROM Documento WHERE id = ?;
+
+CREATE TABLE SequencialContador (
+    tipo TEXT NOT NULL PRIMARY KEY,
+    valor INTEGER NOT NULL
+);
+
+buscarSequencial:
+SELECT valor FROM SequencialContador WHERE tipo = ?;
+
+definirSequencial:
+INSERT OR REPLACE INTO SequencialContador(tipo, valor) VALUES (?, ?);
