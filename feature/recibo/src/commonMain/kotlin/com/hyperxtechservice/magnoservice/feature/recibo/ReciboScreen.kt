@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, kotlin.time.ExperimentalTime::class)
 package com.hyperxtechservice.magnoservice.feature.recibo
 
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +117,7 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
 
     val numero = viewModel.reciboSalvo.collectAsState().value?.documento?.numero ?: "Prévia"
     val dataTexto = remember(modo) {
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+        kotlin.time.Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
     }
 
     Column(

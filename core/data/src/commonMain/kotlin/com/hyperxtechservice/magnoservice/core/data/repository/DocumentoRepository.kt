@@ -12,10 +12,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 interface DocumentoRepository {
     fun observarPorCliente(clienteId: String): Flow<List<Documento>>
@@ -31,6 +32,7 @@ interface DocumentoRepository {
     suspend fun registrarArquivoExportado(documentoId: String, caminho: String)
 }
 
+@OptIn(ExperimentalTime::class)
 class DocumentoRepositoryImpl(private val db: MagnoServiceDatabase) : DocumentoRepository {
 
     override fun observarPorCliente(clienteId: String): Flow<List<Documento>> =

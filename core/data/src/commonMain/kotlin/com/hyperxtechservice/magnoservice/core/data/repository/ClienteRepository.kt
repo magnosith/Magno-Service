@@ -7,10 +7,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 interface ClienteRepository {
     fun observarTodos(): Flow<List<Cliente>>
@@ -19,6 +20,7 @@ interface ClienteRepository {
     suspend fun excluir(id: String)
 }
 
+@OptIn(ExperimentalTime::class)
 class ClienteRepositoryImpl(private val db: MagnoServiceDatabase) : ClienteRepository {
 
     override fun observarTodos(): Flow<List<Cliente>> =

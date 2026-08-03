@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
+import androidx.savedstate.read
 
 object ClienteRoutes {
     const val LISTA = "cliente/lista"
@@ -30,14 +31,14 @@ fun NavGraphBuilder.clienteGraph(navController: NavController) {
         ClienteRoutes.FORM_EDITAR,
         arguments = listOf(navArgument("clienteId") { type = NavType.StringType })
     ) { backStackEntry ->
-        val clienteId = backStackEntry.arguments?.getString("clienteId")
+        val clienteId = backStackEntry.arguments?.read { getStringOrNull("clienteId") }
         ClienteFormScreen(clienteId = clienteId, onSalvo = { navController.popBackStack() })
     }
     composable(
         ClienteRoutes.DETALHE,
         arguments = listOf(navArgument("clienteId") { type = NavType.StringType })
     ) { backStackEntry ->
-        val clienteId = requireNotNull(backStackEntry.arguments?.getString("clienteId"))
+        val clienteId = requireNotNull(backStackEntry.arguments?.read { getStringOrNull("clienteId") })
         ClienteDetalheScreen(clienteId = clienteId, onVoltar = { navController.popBackStack() })
     }
 }

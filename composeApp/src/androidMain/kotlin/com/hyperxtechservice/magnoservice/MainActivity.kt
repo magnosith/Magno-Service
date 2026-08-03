@@ -6,18 +6,20 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.hyperxtechservice.magnoservice.di.appModules
 import org.koin.android.ext.koin.androidContext
-import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import org.koin.core.error.KoinApplicationAlreadyStartedException
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (GlobalContext.getOrNull() == null) {
+        try {
             startKoin {
                 androidContext(applicationContext)
                 modules(appModules())
             }
+        } catch (_: KoinApplicationAlreadyStartedException) {
+            // Koin já foi iniciado (ex.: Activity recriada).
         }
 
         enableEdgeToEdge()

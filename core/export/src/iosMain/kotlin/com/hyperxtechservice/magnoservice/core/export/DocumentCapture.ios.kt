@@ -32,8 +32,8 @@ actual fun pngBytesToPdfBytes(pngBytes: ByteArray, widthPx: Int, heightPx: Int):
     val format = UIGraphicsPDFRendererFormat()
     val renderer = UIGraphicsPDFRenderer(bounds = CGRectMake(0.0, 0.0, widthPx.toDouble(), heightPx.toDouble()), format = format)
 
-    val pdfData = renderer.PDFDataWithActions { context: UIGraphicsPDFRendererContext ->
-        context.beginPage()
+    val pdfData = renderer.PDFDataWithActions { context: UIGraphicsPDFRendererContext? ->
+        context?.beginPage()
         uiImage.drawInRect(CGRectMake(0.0, 0.0, widthPx.toDouble(), heightPx.toDouble()))
     }
 
