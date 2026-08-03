@@ -65,6 +65,20 @@ class ReciboViewModel(
 
     fun clienteSelecionado(): Cliente? = clientes.value.firstOrNull { it.id == _form.value.clienteId }
 
+    fun criarCliente(nome: String, documento: String, telefone: String, email: String, endereco: String) {
+        if (nome.isBlank()) return
+        viewModelScope.launch {
+            val cliente = clienteRepository.salvar(
+                nome = nome,
+                documento = documento,
+                telefone = telefone,
+                email = email,
+                endereco = endereco
+            )
+            atualizarForm { it.copy(clienteId = cliente.id) }
+        }
+    }
+
     fun irParaPreview() {
         val estado = _form.value
         if (!estado.valido) {
