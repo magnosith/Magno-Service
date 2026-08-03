@@ -56,6 +56,7 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
+            implementation(libs.filekit.dialogs)
         }
     }
 }

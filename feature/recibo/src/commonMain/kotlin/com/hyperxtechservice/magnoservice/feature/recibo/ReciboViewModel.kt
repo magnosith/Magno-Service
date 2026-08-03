@@ -110,6 +110,7 @@ class ReciboViewModel(
             }.onSuccess {
                 _mensagem.value = if (it != null) "Arquivo salvo" else null
             }.onFailure {
+                it.printStackTrace()
                 _mensagem.value = "Não foi possível salvar o arquivo"
             }
         }
@@ -122,6 +123,7 @@ class ReciboViewModel(
             runCatching {
                 shareController.compartilhar(bytes, "recibo_$numero.$extensao", mimeType)
             }.onFailure {
+                it.printStackTrace()
                 _mensagem.value = "Não foi possível compartilhar o arquivo"
             }
         }
