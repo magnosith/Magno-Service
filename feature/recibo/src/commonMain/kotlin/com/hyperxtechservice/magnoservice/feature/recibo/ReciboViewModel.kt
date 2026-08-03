@@ -108,6 +108,20 @@ class ReciboViewModel(
         }
     }
 
+    fun carregarRecibo(documentoId: String) {
+        viewModelScope.launch {
+            val recibo = documentoRepository.buscarRecibo(documentoId) ?: return@launch
+            _form.value = ReciboFormState(
+                clienteId = recibo.documento.clienteId,
+                valorTexto = recibo.documento.valor.toString(),
+                referenteA = recibo.detalhe.referenteA,
+                formaPagamento = recibo.detalhe.formaPagamento
+            )
+            _reciboSalvo.value = recibo
+            _modo.value = ReciboModo.SALVO
+        }
+    }
+
     fun novoRecibo() {
         _form.value = ReciboFormState()
         _reciboSalvo.value = null

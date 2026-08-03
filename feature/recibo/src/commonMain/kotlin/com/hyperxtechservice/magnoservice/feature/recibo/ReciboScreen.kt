@@ -44,8 +44,18 @@ import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ReciboScreen(onVoltar: () -> Unit, viewModel: ReciboViewModel = koinViewModel()) {
+fun ReciboScreen(
+    documentoId: String? = null,
+    onVoltar: () -> Unit,
+    viewModel: ReciboViewModel = koinViewModel()
+) {
     val modo by viewModel.modo.collectAsState()
+
+    LaunchedEffect(documentoId) {
+        if (documentoId != null) {
+            viewModel.carregarRecibo(documentoId)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -156,9 +166,11 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
     val captureController = rememberDocumentCaptureController()
     val scope = rememberCoroutineScope()
 
-    val numero = viewModel.reciboSalvo.collectAsState().value?.documento?.numero ?: "Prévia"
-    val dataTexto = remember(modo) {
-        kotlin.time.Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+    val reciboSalvo by viewModel.reciboSalvo.collectAsState()
+    val numero = reciboSalvo?.documento?.numero ?: "Prévia"
+    val dataTexto = remember(reciboSalvo) {
+        val instante = reciboSalvo?.documento?.criadoEm ?: kotlin.time.Clock.System.now()
+        instante.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
     }
 
     Column(

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.hyperxtechservice.magnoservice.core.common.formatarDataHora
 import com.hyperxtechservice.magnoservice.core.data.model.Documento
 import com.hyperxtechservice.magnoservice.core.designsystem.Spacing
 import com.hyperxtechservice.magnoservice.core.designsystem.components.FormDropdown
@@ -28,6 +30,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ReciboHistoricoScreen(
     onNovoRecibo: () -> Unit,
+    onAbrirRecibo: (String) -> Unit,
     viewModel: ReciboHistoricoViewModel = koinViewModel()
 ) {
     val recibos by viewModel.recibos.collectAsState()
@@ -55,7 +58,12 @@ fun ReciboHistoricoScreen(
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 items(recibos, key = { it.id }) { documento ->
-                    ReciboRow(documento)
+                    val nomeCliente = clientes.firstOrNull { it.id == documento.clienteId }?.nome ?: "Cliente não encontrado"
+                    ReciboRow(
+                        documento = documento,
+                        nomeCliente = nomeCliente,
+                        onClick = { onAbrirRecibo(documento.id) }
+                    )
                 }
             }
         }
@@ -63,12 +71,14 @@ fun ReciboHistoricoScreen(
 }
 
 @Composable
-private fun ReciboRow(documento: Documento) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun ReciboRow(documento: Documento, nomeCliente: String, onClick: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Column(modifier = Modifier.padding(Spacing.md)) {
-            Text(documento.numero)
+            Text(documento.numero, style = MaterialTheme.typography.titleMedium)
+            Text(nomeCliente)
             Text(documento.descricao)
             Text("R$ ${formatarValor(documento.valor)}")
+            Text(formatarDataHora(documento.criadoEm), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
