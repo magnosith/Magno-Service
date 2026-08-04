@@ -27,7 +27,8 @@ interface DocumentoRepository {
         descricao: String,
         valor: Double,
         formaPagamento: FormaPagamento,
-        referenteA: String
+        referenteA: String,
+        observacao: String = ""
     ): Recibo
     suspend fun registrarArquivoExportado(documentoId: String, caminho: String)
 }
@@ -55,7 +56,8 @@ class DocumentoRepositoryImpl(private val db: MagnoServiceDatabase) : DocumentoR
             detalhe = ReciboDetalhe(
                 documentoId = detalhe.documentoId,
                 formaPagamento = FormaPagamento.valueOf(detalhe.formaPagamento),
-                referenteA = detalhe.referenteA
+                referenteA = detalhe.referenteA,
+                observacao = detalhe.observacao
             )
         )
     }
@@ -65,7 +67,8 @@ class DocumentoRepositoryImpl(private val db: MagnoServiceDatabase) : DocumentoR
         descricao: String,
         valor: Double,
         formaPagamento: FormaPagamento,
-        referenteA: String
+        referenteA: String,
+        observacao: String
     ): Recibo = withContext(Dispatchers.Default) {
         val atual = db.documentoQueries.buscarSequencial(DocType.RECIBO.name).executeAsOneOrNull() ?: 0
         val sequencial = atual + 1
@@ -77,11 +80,11 @@ class DocumentoRepositoryImpl(private val db: MagnoServiceDatabase) : DocumentoR
         db.documentoQueries.inserir(
             id, DocType.RECIBO.name, numero, clienteId, descricao, valor, criadoEm.toString(), null
         )
-        db.reciboQueries.inserir(id, formaPagamento.name, referenteA)
+        db.reciboQueries.inserir(id, formaPagamento.name, referenteA, observacao)
 
         Recibo(
             documento = Documento(id, DocType.RECIBO, numero, clienteId, descricao, valor, criadoEm, null),
-            detalhe = ReciboDetalhe(id, formaPagamento, referenteA)
+            detalhe = ReciboDetalhe(id, formaPagamento, referenteA, observacao)
         )
     }
 

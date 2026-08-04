@@ -27,6 +27,7 @@ data class ReciboFormState(
     val clienteId: String? = null,
     val valorTexto: String = "",
     val referenteA: String = "",
+    val observacao: String = "",
     val formaPagamento: FormaPagamento = FormaPagamento.PIX,
     val erro: String? = null
 ) {
@@ -101,7 +102,8 @@ class ReciboViewModel(
                 descricao = estado.referenteA,
                 valor = estado.valor,
                 formaPagamento = estado.formaPagamento,
-                referenteA = estado.referenteA
+                referenteA = estado.referenteA,
+                observacao = estado.observacao
             )
             _reciboSalvo.value = recibo
             _modo.value = ReciboModo.SALVO
@@ -115,6 +117,7 @@ class ReciboViewModel(
                 clienteId = recibo.documento.clienteId,
                 valorTexto = recibo.documento.valor.toString(),
                 referenteA = recibo.detalhe.referenteA,
+                observacao = recibo.detalhe.observacao,
                 formaPagamento = recibo.detalhe.formaPagamento
             )
             _reciboSalvo.value = recibo

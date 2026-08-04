@@ -40,7 +40,8 @@ data class Documento(
 data class ReciboDetalhe(
     val documentoId: String,
     val formaPagamento: FormaPagamento,
-    val referenteA: String
+    val referenteA: String,
+    val observacao: String = ""
 )
 
 data class Recibo(

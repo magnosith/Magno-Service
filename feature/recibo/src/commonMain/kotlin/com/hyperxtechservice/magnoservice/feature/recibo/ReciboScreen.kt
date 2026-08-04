@@ -35,15 +35,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.hyperxtechservice.magnoservice.core.common.FormaPagamento
+import com.hyperxtechservice.magnoservice.core.common.formatarDataPorExtenso
 import com.hyperxtechservice.magnoservice.core.designsystem.Spacing
 import com.hyperxtechservice.magnoservice.core.designsystem.components.FormDropdown
 import com.hyperxtechservice.magnoservice.core.designsystem.components.FormTextField
 import com.hyperxtechservice.magnoservice.core.designsystem.components.PrimaryButton
 import com.hyperxtechservice.magnoservice.core.export.rememberDocumentCaptureController
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -138,6 +136,12 @@ private fun ReciboFormulario(viewModel: ReciboViewModel) {
             onValueChange = { v -> viewModel.atualizarForm { it.copy(referenteA = v) } },
             label = "Referente a"
         )
+        FormTextField(
+            value = form.observacao,
+            onValueChange = { v -> viewModel.atualizarForm { it.copy(observacao = v) } },
+            label = "Observação (opcional)",
+            singleLine = false
+        )
         FormDropdown(
             label = "Forma de pagamento",
             options = FormaPagamento.entries,
@@ -164,9 +168,9 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
 
     val reciboSalvo by viewModel.reciboSalvo.collectAsState()
     val numero = reciboSalvo?.documento?.numero ?: "Prévia"
-    val dataTexto = remember(reciboSalvo) {
+    val dataPorExtenso = remember(reciboSalvo) {
         val instante = reciboSalvo?.documento?.criadoEm ?: kotlin.time.Clock.System.now()
-        instante.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+        formatarDataPorExtenso(instante)
     }
 
     Column(
@@ -179,8 +183,9 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
                 cliente = cliente,
                 valor = form.valor,
                 referenteA = form.referenteA,
+                observacao = form.observacao,
                 formaPagamento = form.formaPagamento,
-                dataTexto = dataTexto,
+                dataPorExtenso = dataPorExtenso,
                 empresa = empresa,
                 modifier = Modifier.fillMaxWidth().then(captureController.captureModifier)
             )

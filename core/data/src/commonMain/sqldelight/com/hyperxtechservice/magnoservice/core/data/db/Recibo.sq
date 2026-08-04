@@ -2,6 +2,7 @@ CREATE TABLE ReciboDetalhe (
     documentoId TEXT NOT NULL PRIMARY KEY,
     formaPagamento TEXT NOT NULL,
     referenteA TEXT NOT NULL,
+    observacao TEXT NOT NULL DEFAULT '',
     FOREIGN KEY(documentoId) REFERENCES Documento(id) ON DELETE CASCADE
 );
 
@@ -9,5 +10,5 @@ selecionarPorDocumentoId:
 SELECT * FROM ReciboDetalhe WHERE documentoId = ?;
 
 inserir:
-INSERT OR REPLACE INTO ReciboDetalhe(documentoId, formaPagamento, referenteA)
-VALUES (?, ?, ?);
+INSERT OR REPLACE INTO ReciboDetalhe(documentoId, formaPagamento, referenteA, observacao)
+VALUES (?, ?, ?, ?);

@@ -21,8 +21,9 @@ fun ReciboTemplate(
     cliente: Cliente,
     valor: Double,
     referenteA: String,
+    observacao: String,
     formaPagamento: FormaPagamento,
-    dataTexto: String,
+    dataPorExtenso: String,
     empresa: EmpresaPerfil,
     modifier: Modifier = Modifier
 ) {
@@ -53,7 +54,14 @@ fun ReciboTemplate(
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Forma de pagamento: ${formaPagamento.rotulo}", style = MaterialTheme.typography.bodyMedium)
-        Text("Data: $dataTexto", style = MaterialTheme.typography.bodyMedium)
+
+        if (observacao.isNotBlank()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text("Observação: $observacao", style = MaterialTheme.typography.bodyMedium)
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+        Text(dataPorExtenso, style = MaterialTheme.typography.bodyMedium)
 
         Spacer(modifier = Modifier.height(32.dp))
         HorizontalDivider()
