@@ -3,6 +3,7 @@ package com.hyperxtechservice.magnoservice.feature.recibo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
@@ -28,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -78,19 +81,11 @@ fun ReciboScreen(
     }
 }
 
-private const val OPCAO_NOVO_CLIENTE = "__novo_cliente__"
-
 @Composable
 private fun ReciboFormulario(viewModel: ReciboViewModel) {
     val form by viewModel.form.collectAsState()
     val clientes by viewModel.clientes.collectAsState()
     var mostrarNovoCliente by remember { mutableStateOf(false) }
-
-    LaunchedEffect(clientes) {
-        if (form.clienteId == null && clientes.isNotEmpty()) {
-            viewModel.atualizarForm { it.copy(clienteId = clientes.first().id) }
-        }
-    }
 
     if (mostrarNovoCliente) {
         NovoClienteDialog(
@@ -107,27 +102,28 @@ private fun ReciboFormulario(viewModel: ReciboViewModel) {
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         val clienteSelecionado = clientes.firstOrNull { it.id == form.clienteId }
-        FormDropdown(
-            label = "Cliente",
-            options = listOf(OPCAO_NOVO_CLIENTE) + clientes.map { it.id },
-            selected = clienteSelecionado?.id ?: OPCAO_NOVO_CLIENTE,
-            optionLabel = { id ->
-                when (id) {
-                    OPCAO_NOVO_CLIENTE -> "+ Novo cliente"
-                    else -> clientes.firstOrNull { it.id == id }?.nome ?: ""
-                }
-            },
-            onSelected = { id ->
-                if (id == OPCAO_NOVO_CLIENTE) {
-                    mostrarNovoCliente = true
-                } else {
-                    viewModel.atualizarForm { it.copy(clienteId = id) }
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FormDropdown(
+                label = "Cliente",
+                options = clientes,
+                selected = clienteSelecionado,
+                optionLabel = { it?.nome ?: "Selecione..." },
+                onSelected = { cliente ->
+                    cliente?.let { viewModel.atualizarForm { f -> f.copy(clienteId = it.id) } }
+                },
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = { mostrarNovoCliente = true }) {
+                Icon(Icons.Filled.Add, contentDescription = "Novo cliente")
             }
-        )
+        }
         if (clientes.isEmpty()) {
             Text(
-                "Nenhum cliente cadastrado ainda — escolha \"+ Novo cliente\" acima para criar um.",
+                "Nenhum cliente cadastrado ainda — toque no + para criar um.",
                 style = MaterialTheme.typography.bodyMedium
             )
         }
