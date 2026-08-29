@@ -13,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,8 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.hyperxtechservice.magnoservice.core.common.FormaPagamento
+import com.hyperxtechservice.magnoservice.core.common.ParcelasCartao
 import com.hyperxtechservice.magnoservice.core.common.formatarDataPorExtenso
 import com.hyperxtechservice.magnoservice.core.designsystem.Spacing
+import com.hyperxtechservice.magnoservice.core.designsystem.components.ConfirmationDialog
 import com.hyperxtechservice.magnoservice.core.designsystem.components.FormDropdown
 import com.hyperxtechservice.magnoservice.core.designsystem.components.FormTextField
 import com.hyperxtechservice.magnoservice.core.designsystem.components.PrimaryButton
@@ -73,7 +77,7 @@ fun ReciboScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (modo) {
                 ReciboModo.FORMULARIO -> ReciboFormulario(viewModel)
-                ReciboModo.PREVIEW, ReciboModo.SALVO -> ReciboPreview(viewModel)
+                ReciboModo.PREVIEW, ReciboModo.SALVO -> ReciboPreview(viewModel, onVoltar)
             }
         }
     }
@@ -126,15 +130,39 @@ private fun ReciboFormulario(viewModel: ReciboViewModel) {
             )
         }
 
-        FormTextField(
-            value = form.valorTexto,
-            onValueChange = { v -> viewModel.atualizarForm { it.copy(valorTexto = v) } },
-            label = "Valor (R$)"
-        )
-        FormTextField(
-            value = form.referenteA,
-            onValueChange = { v -> viewModel.atualizarForm { it.copy(referenteA = v) } },
-            label = "Referente a"
+        Text("Itens", style = MaterialTheme.typography.titleMedium)
+        form.itens.forEachIndexed { indice, item ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FormTextField(
+                    value = item.descricao,
+                    onValueChange = { v -> viewModel.atualizarItem(indice) { it.copy(descricao = v) } },
+                    label = "Descrição",
+                    modifier = Modifier.weight(2f)
+                )
+                FormTextField(
+                    value = item.valorTexto,
+                    onValueChange = { v -> viewModel.atualizarItem(indice) { it.copy(valorTexto = v) } },
+                    label = "Valor (R$)",
+                    modifier = Modifier.weight(1f)
+                )
+                if (form.itens.size > 1) {
+                    IconButton(onClick = { viewModel.removerItem(indice) }) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Remover item")
+                    }
+                }
+            }
+        }
+        OutlinedButton(onClick = viewModel::adicionarItem, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.Add, contentDescription = null)
+            Text(" Adicionar item")
+        }
+        Text(
+            "Total: R$ ${formatarValor(form.valorTotal)}",
+            style = MaterialTheme.typography.titleMedium
         )
         FormTextField(
             value = form.observacao,
@@ -147,8 +175,24 @@ private fun ReciboFormulario(viewModel: ReciboViewModel) {
             options = FormaPagamento.entries,
             selected = form.formaPagamento,
             optionLabel = { it.rotulo },
-            onSelected = { forma -> viewModel.atualizarForm { it.copy(formaPagamento = forma) } }
+            onSelected = { forma ->
+                viewModel.atualizarForm {
+                    it.copy(
+                        formaPagamento = forma,
+                        parcelas = if (forma == FormaPagamento.CARTAO_CREDITO) it.parcelas else ParcelasCartao.A_VISTA
+                    )
+                }
+            }
         )
+        if (form.formaPagamento == FormaPagamento.CARTAO_CREDITO) {
+            FormDropdown(
+                label = "Parcelas",
+                options = ParcelasCartao.entries,
+                selected = form.parcelas,
+                optionLabel = { it.rotulo },
+                onSelected = { parcelas -> viewModel.atualizarForm { it.copy(parcelas = parcelas) } }
+            )
+        }
 
         form.erro?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
 
@@ -157,7 +201,7 @@ private fun ReciboFormulario(viewModel: ReciboViewModel) {
 }
 
 @Composable
-private fun ReciboPreview(viewModel: ReciboViewModel) {
+private fun ReciboPreview(viewModel: ReciboViewModel, onVoltar: () -> Unit) {
     val form by viewModel.form.collectAsState()
     val empresa by viewModel.empresa.collectAsState()
     val modo by viewModel.modo.collectAsState()
@@ -165,12 +209,25 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
     val cliente = viewModel.clienteSelecionado()
     val captureController = rememberDocumentCaptureController()
     val scope = rememberCoroutineScope()
+    var mostrarConfirmacaoExclusao by remember { mutableStateOf(false) }
 
     val reciboSalvo by viewModel.reciboSalvo.collectAsState()
     val numero = reciboSalvo?.documento?.numero ?: "Prévia"
     val dataPorExtenso = remember(reciboSalvo) {
         val instante = reciboSalvo?.documento?.criadoEm ?: kotlin.time.Clock.System.now()
         formatarDataPorExtenso(instante)
+    }
+
+    if (mostrarConfirmacaoExclusao) {
+        ConfirmationDialog(
+            titulo = "Excluir recibo?",
+            mensagem = "O recibo ${reciboSalvo?.documento?.numero.orEmpty()} será excluído permanentemente. Essa ação não pode ser desfeita.",
+            onConfirmar = {
+                mostrarConfirmacaoExclusao = false
+                viewModel.excluirRecibo(aoConcluir = onVoltar)
+            },
+            onDismiss = { mostrarConfirmacaoExclusao = false }
+        )
     }
 
     Column(
@@ -181,10 +238,12 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
             ReciboTemplate(
                 numero = numero,
                 cliente = cliente,
-                valor = form.valor,
-                referenteA = form.referenteA,
+                itens = form.itens.map {
+                    com.hyperxtechservice.magnoservice.core.data.model.ReciboItem(it.descricao, it.valor)
+                },
                 observacao = form.observacao,
                 formaPagamento = form.formaPagamento,
+                parcelas = form.parcelas,
                 dataPorExtenso = dataPorExtenso,
                 empresa = empresa,
                 modifier = Modifier.fillMaxWidth().then(captureController.captureModifier)
@@ -192,15 +251,21 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
         }
 
         mensagem?.let { Text(it) }
+        form.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
         when (modo) {
             ReciboModo.PREVIEW -> {
-                PrimaryButton(text = "Salvar recibo", onClick = viewModel::salvar)
+                val textoSalvar = if (reciboSalvo != null) "Salvar alterações" else "Salvar recibo"
+                PrimaryButton(text = textoSalvar, onClick = viewModel::salvar)
                 OutlinedButton(onClick = viewModel::voltarParaFormulario, modifier = Modifier.fillMaxWidth()) {
                     Text("Editar")
                 }
             }
             ReciboModo.SALVO -> {
+                OutlinedButton(onClick = viewModel::voltarParaFormulario, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Edit, contentDescription = null)
+                    Text(" Editar")
+                }
                 PrimaryButton(
                     text = "Salvar como imagem",
                     onClick = { scope.launch { viewModel.salvarArquivo(captureController.capturarComoPng(), "png") } }
@@ -218,6 +283,13 @@ private fun ReciboPreview(viewModel: ReciboViewModel) {
                 }
                 OutlinedButton(onClick = viewModel::novoRecibo, modifier = Modifier.fillMaxWidth()) {
                     Text("Novo recibo")
+                }
+                OutlinedButton(
+                    onClick = { mostrarConfirmacaoExclusao = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Text(" Excluir recibo", color = MaterialTheme.colorScheme.error)
                 }
             }
             ReciboModo.FORMULARIO -> Unit

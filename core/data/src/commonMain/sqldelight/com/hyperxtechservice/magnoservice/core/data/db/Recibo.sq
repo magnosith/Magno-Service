@@ -1,8 +1,16 @@
 CREATE TABLE ReciboDetalhe (
     documentoId TEXT NOT NULL PRIMARY KEY,
     formaPagamento TEXT NOT NULL,
-    referenteA TEXT NOT NULL,
+    parcelas TEXT NOT NULL DEFAULT 'A_VISTA',
     observacao TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY(documentoId) REFERENCES Documento(id) ON DELETE CASCADE
+);
+
+CREATE TABLE ReciboItem (
+    documentoId TEXT NOT NULL,
+    ordem INTEGER NOT NULL,
+    descricao TEXT NOT NULL,
+    valor REAL NOT NULL,
     FOREIGN KEY(documentoId) REFERENCES Documento(id) ON DELETE CASCADE
 );
 
@@ -10,5 +18,18 @@ selecionarPorDocumentoId:
 SELECT * FROM ReciboDetalhe WHERE documentoId = ?;
 
 inserir:
-INSERT OR REPLACE INTO ReciboDetalhe(documentoId, formaPagamento, referenteA, observacao)
+INSERT OR REPLACE INTO ReciboDetalhe(documentoId, formaPagamento, parcelas, observacao)
 VALUES (?, ?, ?, ?);
+
+selecionarItensPorDocumentoId:
+SELECT * FROM ReciboItem WHERE documentoId = ? ORDER BY ordem;
+
+inserirItem:
+INSERT INTO ReciboItem(documentoId, ordem, descricao, valor)
+VALUES (?, ?, ?, ?);
+
+removerItensPorDocumentoId:
+DELETE FROM ReciboItem WHERE documentoId = ?;
+
+removerDetalhePorDocumentoId:
+DELETE FROM ReciboDetalhe WHERE documentoId = ?;

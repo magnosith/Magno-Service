@@ -2,6 +2,7 @@ package com.hyperxtechservice.magnoservice.core.data.model
 
 import com.hyperxtechservice.magnoservice.core.common.DocType
 import com.hyperxtechservice.magnoservice.core.common.FormaPagamento
+import com.hyperxtechservice.magnoservice.core.common.ParcelasCartao
 import kotlinx.datetime.Instant
 
 data class Cliente(
@@ -19,7 +20,13 @@ data class EmpresaPerfil(
     val documento: String,
     val endereco: String,
     val telefone: String,
-    val logoBytes: ByteArray?
+    val logoBytes: ByteArray?,
+    val inscricaoEstadual: String = "",
+    val inscricaoMunicipal: String = "",
+    val email: String = "",
+    val responsavelNome: String = "",
+    val responsavelCargo: String = "",
+    val assinaturaBytes: ByteArray? = null
 ) {
     companion object {
         val VAZIO = EmpresaPerfil(nome = "", documento = "", endereco = "", telefone = "", logoBytes = null)
@@ -37,11 +44,17 @@ data class Documento(
     val caminhoArquivo: String?
 )
 
+data class ReciboItem(
+    val descricao: String,
+    val valor: Double
+)
+
 data class ReciboDetalhe(
     val documentoId: String,
     val formaPagamento: FormaPagamento,
-    val referenteA: String,
-    val observacao: String = ""
+    val parcelas: ParcelasCartao = ParcelasCartao.A_VISTA,
+    val observacao: String = "",
+    val itens: List<ReciboItem> = emptyList()
 )
 
 data class Recibo(

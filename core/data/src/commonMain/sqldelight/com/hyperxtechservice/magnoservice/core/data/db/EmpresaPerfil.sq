@@ -4,12 +4,21 @@ CREATE TABLE EmpresaPerfil (
     documento TEXT NOT NULL,
     endereco TEXT NOT NULL,
     telefone TEXT NOT NULL,
-    logoBytes BLOB
+    logoBytes BLOB,
+    inscricaoEstadual TEXT NOT NULL DEFAULT '',
+    inscricaoMunicipal TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    responsavelNome TEXT NOT NULL DEFAULT '',
+    responsavelCargo TEXT NOT NULL DEFAULT '',
+    assinaturaBytes BLOB
 );
 
 selecionar:
 SELECT * FROM EmpresaPerfil WHERE id = 0;
 
 salvar:
-INSERT OR REPLACE INTO EmpresaPerfil(id, nome, documento, endereco, telefone, logoBytes)
-VALUES (0, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO EmpresaPerfil(
+    id, nome, documento, endereco, telefone, logoBytes,
+    inscricaoEstadual, inscricaoMunicipal, email, responsavelNome, responsavelCargo, assinaturaBytes
+)
+VALUES (0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

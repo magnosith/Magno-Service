@@ -3,9 +3,11 @@ package com.hyperxtechservice.magnoservice.feature.recibo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hyperxtechservice.magnoservice.core.common.FormaPagamento
+import com.hyperxtechservice.magnoservice.core.common.ParcelasCartao
 import com.hyperxtechservice.magnoservice.core.data.model.Cliente
 import com.hyperxtechservice.magnoservice.core.data.model.EmpresaPerfil
 import com.hyperxtechservice.magnoservice.core.data.model.Recibo
+import com.hyperxtechservice.magnoservice.core.data.model.ReciboItem
 import com.hyperxtechservice.magnoservice.core.data.repository.ClienteRepository
 import com.hyperxtechservice.magnoservice.core.data.repository.DocumentoRepository
 import com.hyperxtechservice.magnoservice.core.data.repository.EmpresaRepository
@@ -23,16 +25,25 @@ import kotlinx.coroutines.launch
 
 enum class ReciboModo { FORMULARIO, PREVIEW, SALVO }
 
-data class ReciboFormState(
-    val clienteId: String? = null,
-    val valorTexto: String = "",
-    val referenteA: String = "",
-    val observacao: String = "",
-    val formaPagamento: FormaPagamento = FormaPagamento.PIX,
-    val erro: String? = null
+data class ItemFormState(
+    val descricao: String = "",
+    val valorTexto: String = ""
 ) {
     val valor: Double get() = valorTexto.replace(",", ".").toDoubleOrNull() ?: 0.0
-    val valido: Boolean get() = clienteId != null && valor > 0.0 && referenteA.isNotBlank()
+}
+
+data class ReciboFormState(
+    val clienteId: String? = null,
+    val itens: List<ItemFormState> = listOf(ItemFormState()),
+    val observacao: String = "",
+    val formaPagamento: FormaPagamento = FormaPagamento.PIX,
+    val parcelas: ParcelasCartao = ParcelasCartao.A_VISTA,
+    val erro: String? = null
+) {
+    val valorTotal: Double get() = itens.sumOf { it.valor }
+    val valido: Boolean get() = clienteId != null &&
+        itens.isNotEmpty() &&
+        itens.all { it.descricao.isNotBlank() && it.valor > 0.0 }
 }
 
 class ReciboViewModel(
@@ -80,10 +91,22 @@ class ReciboViewModel(
         }
     }
 
+    fun adicionarItem() {
+        atualizarForm { it.copy(itens = it.itens + ItemFormState()) }
+    }
+
+    fun removerItem(indice: Int) {
+        atualizarForm { it.copy(itens = it.itens.filterIndexed { i, _ -> i != indice }) }
+    }
+
+    fun atualizarItem(indice: Int, transform: (ItemFormState) -> ItemFormState) {
+        atualizarForm { it.copy(itens = it.itens.mapIndexed { i, item -> if (i == indice) transform(item) else item }) }
+    }
+
     fun irParaPreview() {
         val estado = _form.value
         if (!estado.valido) {
-            _form.value = estado.copy(erro = "Selecione o cliente, informe o valor e o motivo do recibo")
+            _form.value = estado.copy(erro = "Selecione o cliente e informe descrição e valor de cada item")
             return
         }
         _modo.value = ReciboModo.PREVIEW
@@ -96,17 +119,35 @@ class ReciboViewModel(
     fun salvar() {
         val estado = _form.value
         val clienteId = estado.clienteId ?: return
+        val itens = estado.itens.map { ReciboItem(descricao = it.descricao, valor = it.valor) }
+        val documentoExistenteId = _reciboSalvo.value?.documento?.id
         viewModelScope.launch {
-            val recibo = documentoRepository.salvarRecibo(
-                clienteId = clienteId,
-                descricao = estado.referenteA,
-                valor = estado.valor,
-                formaPagamento = estado.formaPagamento,
-                referenteA = estado.referenteA,
-                observacao = estado.observacao
-            )
-            _reciboSalvo.value = recibo
-            _modo.value = ReciboModo.SALVO
+            runCatching {
+                if (documentoExistenteId != null) {
+                    documentoRepository.atualizarRecibo(
+                        documentoId = documentoExistenteId,
+                        clienteId = clienteId,
+                        itens = itens,
+                        formaPagamento = estado.formaPagamento,
+                        parcelas = estado.parcelas,
+                        observacao = estado.observacao
+                    )
+                } else {
+                    documentoRepository.salvarRecibo(
+                        clienteId = clienteId,
+                        itens = itens,
+                        formaPagamento = estado.formaPagamento,
+                        parcelas = estado.parcelas,
+                        observacao = estado.observacao
+                    )
+                }
+            }.onSuccess { recibo ->
+                _reciboSalvo.value = recibo
+                _modo.value = ReciboModo.SALVO
+            }.onFailure { erro ->
+                erro.printStackTrace()
+                _form.value = estado.copy(erro = "Não foi possível salvar o recibo: ${erro.message}")
+            }
         }
     }
 
@@ -115,13 +156,29 @@ class ReciboViewModel(
             val recibo = documentoRepository.buscarRecibo(documentoId) ?: return@launch
             _form.value = ReciboFormState(
                 clienteId = recibo.documento.clienteId,
-                valorTexto = recibo.documento.valor.toString(),
-                referenteA = recibo.detalhe.referenteA,
+                itens = recibo.detalhe.itens.map {
+                    ItemFormState(descricao = it.descricao, valorTexto = it.valor.toString())
+                },
                 observacao = recibo.detalhe.observacao,
-                formaPagamento = recibo.detalhe.formaPagamento
+                formaPagamento = recibo.detalhe.formaPagamento,
+                parcelas = recibo.detalhe.parcelas
             )
             _reciboSalvo.value = recibo
             _modo.value = ReciboModo.SALVO
+        }
+    }
+
+    fun excluirRecibo(aoConcluir: () -> Unit) {
+        val documentoId = _reciboSalvo.value?.documento?.id ?: return
+        viewModelScope.launch {
+            runCatching {
+                documentoRepository.excluirRecibo(documentoId)
+            }.onSuccess {
+                aoConcluir()
+            }.onFailure { erro ->
+                erro.printStackTrace()
+                _mensagem.value = "Não foi possível excluir o recibo"
+            }
         }
     }
 

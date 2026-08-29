@@ -12,9 +12,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class ReciboHistoricoViewModel(
-    documentoRepository: DocumentoRepository,
+    private val documentoRepository: DocumentoRepository,
     clienteRepository: ClienteRepository
 ) : ViewModel() {
 
@@ -33,5 +34,11 @@ class ReciboHistoricoViewModel(
 
     fun filtrarPorCliente(clienteId: String?) {
         _filtroClienteId.value = clienteId
+    }
+
+    fun excluirRecibo(documentoId: String) {
+        viewModelScope.launch {
+            documentoRepository.excluirRecibo(documentoId)
+        }
     }
 }

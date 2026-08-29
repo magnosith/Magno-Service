@@ -10,9 +10,9 @@ import androidx.savedstate.read
 object ReciboRoutes {
     const val HISTORICO = "recibo/historico"
     const val NOVO = "recibo/novo"
-    const val VISUALIZAR = "recibo/{documentoId}"
+    const val VISUALIZAR = "recibo/visualizar/{documentoId}"
 
-    fun visualizar(documentoId: String) = "recibo/$documentoId"
+    fun visualizar(documentoId: String) = "recibo/visualizar/$documentoId"
 }
 
 fun NavGraphBuilder.reciboGraph(navController: NavController) {

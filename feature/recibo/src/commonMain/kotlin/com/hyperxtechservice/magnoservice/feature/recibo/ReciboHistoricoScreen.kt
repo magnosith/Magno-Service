@@ -12,9 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,12 +24,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hyperxtechservice.magnoservice.core.common.formatarDataHora
 import com.hyperxtechservice.magnoservice.core.data.model.Documento
 import com.hyperxtechservice.magnoservice.core.designsystem.Spacing
+import com.hyperxtechservice.magnoservice.core.designsystem.components.ConfirmationDialog
 import com.hyperxtechservice.magnoservice.core.designsystem.components.FormDropdown
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -40,6 +46,19 @@ fun ReciboHistoricoScreen(
     val recibos by viewModel.recibos.collectAsState()
     val clientes by viewModel.clientes.collectAsState()
     val filtro by viewModel.filtroClienteId.collectAsState()
+    var documentoParaExcluir by remember { mutableStateOf<Documento?>(null) }
+
+    documentoParaExcluir?.let { documento ->
+        ConfirmationDialog(
+            titulo = "Excluir recibo?",
+            mensagem = "O recibo ${documento.numero} será excluído permanentemente. Essa ação não pode ser desfeita.",
+            onConfirmar = {
+                viewModel.excluirRecibo(documento.id)
+                documentoParaExcluir = null
+            },
+            onDismiss = { documentoParaExcluir = null }
+        )
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Recibos emitidos") }) },
@@ -66,7 +85,8 @@ fun ReciboHistoricoScreen(
                     ReciboRow(
                         documento = documento,
                         nomeCliente = nomeCliente,
-                        onClick = { onAbrirRecibo(documento.id) }
+                        onClick = { onAbrirRecibo(documento.id) },
+                        onExcluir = { documentoParaExcluir = documento }
                     )
                 }
             }
@@ -75,9 +95,9 @@ fun ReciboHistoricoScreen(
 }
 
 @Composable
-private fun ReciboRow(documento: Documento, nomeCliente: String, onClick: () -> Unit) {
+private fun ReciboRow(documento: Documento, nomeCliente: String, onClick: () -> Unit, onExcluir: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(modifier = Modifier.padding(Spacing.md).fillMaxWidth()) {
+        Row(modifier = Modifier.padding(Spacing.md).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(documento.numero, style = MaterialTheme.typography.titleMedium)
                 Text(nomeCliente)
@@ -89,6 +109,9 @@ private fun ReciboRow(documento: Documento, nomeCliente: String, onClick: () -> 
             ) {
                 Text(formatarDataHora(documento.criadoEm), style = MaterialTheme.typography.labelSmall)
                 Text("R$ ${formatarValor(documento.valor)}", style = MaterialTheme.typography.titleMedium)
+            }
+            IconButton(onClick = onExcluir) {
+                Icon(Icons.Filled.Delete, contentDescription = "Excluir recibo")
             }
         }
     }

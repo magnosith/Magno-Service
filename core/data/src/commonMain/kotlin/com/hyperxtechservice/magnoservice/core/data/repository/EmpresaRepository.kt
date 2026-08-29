@@ -29,7 +29,13 @@ class EmpresaRepositoryImpl(private val db: MagnoServiceDatabase) : EmpresaRepos
                         documento = row.documento,
                         endereco = row.endereco,
                         telefone = row.telefone,
-                        logoBytes = row.logoBytes
+                        logoBytes = row.logoBytes,
+                        inscricaoEstadual = row.inscricaoEstadual,
+                        inscricaoMunicipal = row.inscricaoMunicipal,
+                        email = row.email,
+                        responsavelNome = row.responsavelNome,
+                        responsavelCargo = row.responsavelCargo,
+                        assinaturaBytes = row.assinaturaBytes
                     )
                 }
             }
@@ -41,7 +47,13 @@ class EmpresaRepositoryImpl(private val db: MagnoServiceDatabase) : EmpresaRepos
                 perfil.documento,
                 perfil.endereco,
                 perfil.telefone,
-                perfil.logoBytes
+                perfil.logoBytes,
+                perfil.inscricaoEstadual,
+                perfil.inscricaoMunicipal,
+                perfil.email,
+                perfil.responsavelNome,
+                perfil.responsavelCargo,
+                perfil.assinaturaBytes
             )
         }
     }

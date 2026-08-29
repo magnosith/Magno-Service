@@ -43,6 +43,10 @@ kotlin {
             implementation(project(":core:data"))
             implementation(project(":core:export"))
         }
+        androidMain.dependencies {
+            // Runtime necessário para o Android Studio renderizar @Preview no canvas.
+            implementation(compose.uiTooling)
+        }
     }
 }
 
